@@ -1,0 +1,51 @@
+version: '3.8'
+
+# Load environment variables from .env file if it exists
+# Copy .env.template to .env and set your OPENROUTER_API_KEY
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: xr_keeper_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_DB=xr_keeper
+      - POSTGRES_USER=xr_keeper
+      - POSTGRES_PASSWORD=xr_keeper_password
+    ports:
+      - "15432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U xr_keeper"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: xr_keeper_backend
+    command: sh -c "python manage.py makemigrations && python manage.py migrate && python create_superuser.py && python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - ./backend:/app
+    ports:
+      - "18080:8000"
+    environment:
+      - DEBUG=1
+      - DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1
+      - DATABASE_URL=postgresql://xr_keeper:xr_keeper_password@db:5432/xr_keeper
+      - FRONTEND_URLS=${FRONTEND_URLS}
+      - BACKEND_URL=${BACKEND_URL}
+      - DJANGO_SUPERUSER_USERNAME=admin
+      - DJANGO_SUPERUSER_EMAIL=admin@example.com
+      - DJANGO_SUPERUSER_PASSWORD=admin123
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY}
+      - OPENROUTER_MODEL=${OPENROUTER_MODEL}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

@@ -1,0 +1,25 @@
+{
+  "name": "dnd-crossroad-keeper-frontend",
+  "version": "1.0.0",
+  "description": "Frontend for D&D Crossroad Keeper",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "next": "16.1.6",
+    "axios": "1.13.6"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "@types/node": "24.1.0",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "eslint": "10.0.2",
+    "eslint-config-next": "16.1.6"
+  }
+}
